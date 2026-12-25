@@ -1,0 +1,160 @@
+<!doctype html>
+<html lang="pt-BR">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<title>Um presente de Natal para você</title>
+<meta name="claude:search" content="Cartão de Natal interativo em português. A pessoa diz o nome, acende as bolas de uma árvore para ler mensagens de carinho, toca uma música natalina e vê fogos no final, sobre um céu noturno azul com neve.">
+<link href="https://fonts.googleapis.com/css2?family=Fraunces:opsz,wght@9..144,600&family=Nunito:wght@500;800&display=swap" rel="stylesheet">
+<style>
+:root{--ceu:#101d52;--texto:#fff7e8;--ouro:#ffc845;--verde:#1f8a5b;--fita:#d9304f;box-sizing:border-box;color-scheme:dark;padding:env(safe-area-inset-top,0) 0 env(safe-area-inset-bottom,0)}
+*{box-sizing:border-box}
+html{min-height:100%;background:var(--ceu)}
+body{margin:0;background:radial-gradient(circle at 50% 30%,#27408f,var(--ceu) 70%);color:var(--texto);font:500 1.05rem/1.55 Nunito,system-ui,sans-serif;text-align:center;min-height:100vh}
+canvas{position:fixed;inset:0;width:100%;height:100%;pointer-events:none}
+main{max-width:440px;margin:auto;padding:28px 20px}
+h1{font:600 2rem/1.2 Fraunces,Georgia,serif;margin:0 0 12px}
+[hidden]{display:none!important}
+input{width:100%;padding:14px;border-radius:12px;border:2px solid var(--ouro);background:#fff7e8;color:#101d52;font:inherit;text-align:center;margin:16px 0}
+.btn{background:var(--ouro);color:#101d52;border:0;border-radius:99px;font:800 1rem Nunito,system-ui,sans-serif;padding:13px 24px;margin:6px;cursor:pointer}
+button:focus-visible,input:focus-visible{outline:3px solid #fff;outline-offset:3px}
+#arvore{position:relative;width:300px;height:340px;margin:auto}
+#arvore svg{width:100%;height:100%}
+.bola{position:absolute;width:46px;height:46px;margin:-23px;border-radius:50%;border:3px solid var(--texto);background:#46558a;cursor:pointer}
+.bola.on{background:var(--cor);box-shadow:0 0 22px 6px var(--cor)}
+#estrela{fill:#46558a;transition:fill .6s}
+.fim #estrela{fill:var(--ouro);filter:drop-shadow(0 0 12px var(--ouro))}
+#msg{min-height:5em;margin:14px 0}
+#desenho{position:static;pointer-events:auto;width:100%;height:auto;aspect-ratio:1;background:#fff7e8;border:4px solid var(--ouro);border-radius:18px;touch-action:none;cursor:crosshair}
+.tinta{width:40px;height:40px;margin:4px;padding:0;border-radius:50%;border:2px solid #fff;background:#fff7e8;color:#101d52;font-size:1.2rem;line-height:1;vertical-align:middle;cursor:pointer}
+.tinta[aria-pressed=true]{outline:4px solid var(--ouro)}
+.flutua{animation:flutua 1.8s ease-in-out infinite alternate}
+@keyframes flutua{to{transform:translateY(-10px)}}
+@media (prefers-reduced-motion:reduce){.flutua{animation:none}}
+.pisca{animation:pisca 1.6s ease-in-out infinite alternate}
+@keyframes pisca{from{opacity:.35}to{opacity:1}}
+body::before{content:"";position:fixed;top:calc(14px + env(safe-area-inset-top,0px));right:24px;width:36px;height:36px;border-radius:50%;box-shadow:-10px 6px 0 0 #ffe9a8;pointer-events:none;opacity:.8}
+@media (prefers-reduced-motion:reduce){.pisca{animation:none}}
+</style>
+</head>
+<body>
+<canvas id="c"></canvas>
+<main>
+<section id="ini">
+<svg viewBox="0 0 100 90" width="130" aria-hidden="true" class="flutua"><rect x="14" y="38" width="72" height="48" rx="5" fill="#d9304f"/><rect x="8" y="24" width="84" height="18" rx="4" fill="#f0486a"/><path d="M44 24h12v62H44z" fill="#ffc845"/><path d="M50 24C26 2 18 26 50 24C82 26 74 2 50 24z" fill="none" stroke="#ffc845" stroke-width="6"/></svg>
+<h1>Tem um presente de Natal para você</h1>
+<p>Hoje a gente celebra o nascimento de Jesus.</p>
+<p>Como posso te chamar?</p>
+<input id="nome" maxlength="24" placeholder="Seu nome" aria-label="Seu nome">
+<div style="text-align:left;border:2px solid var(--ouro);border-radius:16px;padding:14px 16px;margin:0 0 14px">
+<strong>Leia o texto abaixo para entender:</strong>
+<ul style="margin:8px 0 0;padding-left:20px">
+<li>Escreva seu nome e toque em “Abrir presente”.</li>
+<li>Aperte as 6 bolinhas da árvore para acendê-las e leia a mensagem logo abaixo da árvore.</li>
+<li>Existem 10 segredos escondidos. Toque nos cantos da página, na árvore, no presépio e nas palavras para descobrir.</li>
+<li>No final, desenhe o seu Natal, conte como ele foi e envie para quem te mandou o presente.</li>
+</ul>
+</div>
+<button class="btn" id="go">Abrir presente</button>
+</section>
+<section id="festa" hidden>
+<h1 id="ola"></h1>
+<p>Lá no alto, a estrela. O motivo da festa está no presépio, logo abaixo da árvore.</p>
+<button class="btn" id="som">♪ Tocar música</button>
+<div id="arvore">
+<svg viewBox="0 0 300 340" aria-hidden="true">
+<rect id="tronco" style="cursor:pointer" x="132" y="290" width="36" height="42" fill="#7a4a2b"/>
+<path d="M150 40 230 140H190L255 220H215L285 295H15L85 220H45L110 140H70Z" fill="var(--verde)"/>
+<path id="estrela" d="M150 8l9 21 23 2-17 15 5 23-20-12-20 12 5-23-17-15 23-2z"/>
+<g class="pisca" fill="none" stroke="#ffc845" stroke-width="7" stroke-linecap="round" stroke-dasharray="0 22" style="pointer-events:none"><path d="M112 112Q150 140 196 122M82 196Q150 236 224 196M48 272Q150 320 252 272"/></g>
+</svg>
+</div>
+<p id="msg" aria-live="polite">Toque nas bolas para acender a árvore.</p>
+<div style="border:2px solid var(--ouro);border-radius:20px;padding:18px;margin:10px 0 18px">
+<svg viewBox="0 0 200 110" width="200" id="presepio" style="cursor:pointer" role="img" aria-label="Menino Jesus na manjedoura sob uma estrela"><path d="M100 2l5 13 14 1-11 9 4 14-12-8-12 8 4-14-11-9 14-1z" fill="#ffc845"/><circle cx="78" cy="62" r="13" fill="#d9a679"/><ellipse cx="108" cy="68" rx="32" ry="13" fill="#fff7e8"/><path d="M52 68H148L134 90H66Z" fill="#a86f3d"/><path d="M70 90L58 108M130 90L142 108" stroke="#a86f3d" stroke-width="6"/><g style="pointer-events:none"><path d="M178 46q-22 4-22 34l-6 28h48l-4-30q-2-28-16-32z" fill="#3f7fd9"/><circle cx="174" cy="62" r="10" fill="#d9a679"/><path d="M20 46q18-6 24 16l8 46H6l4-40q2-16 10-22z" fill="#9b5d3a"/><circle cx="28" cy="56" r="11" fill="#d9a679"/><path d="M18 62q10 24 21 0z" fill="#4a2f22"/></g></svg>
+<h2 style="font:600 1.5rem Fraunces,Georgia,serif;margin:8px 0">Feliz aniversário, Jesus</h2>
+<p>“Pois, na cidade de Davi, vos nasceu hoje o Salvador, que é Cristo, o Senhor.”<br><small>Lucas 2:11, Almeida</small></p>
+<p style="margin-bottom:0">Ele nasceu num lugar simples e ensinou a amar o próximo. Que esse amor chegue na sua casa hoje.</p>
+</div>
+<h2 style="font:600 1.45rem Fraunces,Georgia,serif;margin:18px 0 4px">Desenhe o seu Natal</h2>
+<p style="margin:0 0 10px">Use o dedo. Depois tire um print e mande pra alguém.</p>
+<canvas id="desenho" width="600" height="600" aria-label="Área para desenhar"></canvas>
+<div id="tintas"></div>
+<button class="btn" id="limpar">Apagar desenho</button>
+<div style="border:2px solid var(--ouro);border-radius:18px;padding:16px;margin:22px 0">
+<h2 style="font:600 1.45rem Fraunces,Georgia,serif;margin:0 0 6px">Como foi o seu Natal?</h2>
+<input id="quem" maxlength="40" placeholder="Seu nome" aria-label="Seu nome">
+<textarea id="relato" rows="5" maxlength="600" placeholder="Escreva aqui como foi o seu Natal" aria-label="Como foi o seu Natal" style="width:100%;padding:14px;border-radius:12px;border:2px solid var(--ouro);background:#fff7e8;color:#101d52;font:inherit"></textarea>
+<p style="margin:10px 0 4px">Posso postar a sua mensagem?</p>
+<label><input type="radio" name="postar" value="Sim" style="width:auto;margin:0 6px">Sim, pode</label>
+<label><input type="radio" name="postar" value="Não" style="width:auto;margin:0 6px 0 18px">Não</label>
+<div style="margin-top:10px"><a class="btn" id="direct" href="https://ig.me/m/ruan13.2012" target="_blank" rel="noopener" style="display:inline-block;text-decoration:none">Enviar mensagem</a></div>
+<div style="margin-top:18px;padding-top:12px;border-top:1px solid var(--ouro)"><small>O Direct abriu vazio? Copie aqui e cole lá.</small><br><button class="btn" id="copmsg">Copiar mensagem</button></div>
+<p id="status" aria-live="polite" style="margin:6px 0 0">A mensagem só chega quando você tocar em enviar no Direct de @ruan13.2012.</p>
+</div>
+<p><small>Psiu: tem segredos escondidos por aí.</small></p>
+<button class="btn" id="copiar" hidden>Copiar um carinho para alguém</button>
+</section>
+</main>
+<script>
+const $=id=>document.getElementById(id);
+const frases=["Você não precisa ter feito tudo certo este ano para merecer um Natal bom.",
+"Se hoje estiver difícil, vá com calma. Você também merece cuidado.",
+"Obrigado por existir. Sua presença faz diferença na vida de alguém.",
+"Que não falte comida na mesa, abraço apertado e um motivo para rir.",
+"Tudo que você aguentou este ano conta. Respira, você chegou até aqui.",
+"Lembra de alguém que anda sumido? Uma mensagem sua pode ser o presente dessa pessoa."];
+const pos=[[150,100],[115,170],[188,178],[80,262],[158,238],[226,268]],cores=["#ff4d6d","#ffc845","#3fd0ff","#c77dff","#ff8a3d","#4ee08a"];
+let nome="",acesas=0,festa=false;
+$('go').onclick=()=>{nome=$('nome').value.trim()||"você";$('ola').textContent=nome==="você"?"Essa árvore é sua":nome+", essa árvore é sua";$('ini').hidden=true;$('festa').hidden=false};
+$('nome').onkeydown=e=>{if(e.key==="Enter")$('go').click()};
+pos.forEach(([x,y],i)=>{const b=document.createElement('button');b.className='bola';b.style.cssText=`left:${x}px;top:${y}px;--cor:${cores[i]}`;b.setAttribute('aria-label','Bola '+(i+1));
+b.onclick=()=>{if(!b.classList.contains('on')){b.classList.add('on');acesas++}$('msg').textContent=frases[i];
+if(acesas===6&&!festa){festa=true;document.body.classList.add('fim');$('msg').textContent=frases[i]+" A árvore está acesa. Feliz Natal, e que Jesus abençoe você!";$('copiar').hidden=false;for(let f=0;f<6;f++)setTimeout(fogo,f*450)}};
+$('arvore').appendChild(b)});
+$('copiar').onclick=async()=>{const t="Lembrei de você neste Natal. Que o amor de Jesus encha o seu dia de paz.";try{await navigator.clipboard.writeText(t);$('copiar').textContent="Copiado, agora é só colar"}catch(e){$('msg').textContent=t}};
+let ac,tocando=false;
+$('estrela').style.cursor="pointer";
+$('estrela').onclick=()=>{fogo();$('msg').textContent="Segredo da estrela: faça um pedido. E que ele inclua alguém além de você."};
+$('presepio').onclick=()=>{$('msg').textContent="Segredo do presépio: você é muito amado. Feliz Natal!"};
+$('tronco').onclick=()=>{if(tocando)return;tocando=true;ac=ac||new AudioContext();ac.resume();let t=ac.currentTime+.05;
+"E1 E1 E2 E1 E1 E2 E1 G1 C1.5 D.5 E4 F1 F1 F1.5 F.5 F1 E1 E1 E.5 E.5 E1 D1 D1 E1 D2 G2".split(" ").forEach(n=>{const d=+n.slice(1)*.28,o=ac.createOscillator(),g=ac.createGain();o.frequency.value={C:523,D:587,E:659,F:698,G:784}[n[0]];o.type="triangle";g.gain.setValueAtTime(.2,t);g.gain.exponentialRampToValueAtTime(.001,t+d);o.connect(g).connect(ac.destination);o.start(t);o.stop(t+d);t+=d});
+setTimeout(()=>tocando=false,(t-ac.currentTime)*1000)};
+const cv=$('c'),x=cv.getContext('2d');let W,H,fx=[];
+function medir(){W=cv.width=innerWidth;H=cv.height=innerHeight}medir();onresize=medir;
+const neve=Array.from({length:70},()=>[Math.random()*W,Math.random()*H,1+Math.random()*2.5]);
+function fogo(){const cx=W*(.15+Math.random()*.7),cy=H*(.1+Math.random()*.4),c=cores[Math.random()*6|0];for(let k=0;k<50;k++){const a=Math.random()*6.28,v=1+Math.random()*3;fx.push({x:cx,y:cy,vx:Math.cos(a)*v,vy:Math.sin(a)*v,v:1,c})}}
+const calmo=matchMedia('(prefers-reduced-motion:reduce)').matches;
+const aviso=document.createElement('div');aviso.setAttribute('role','status');aviso.style.cssText="position:fixed;left:16px;right:16px;bottom:calc(16px + env(safe-area-inset-bottom,0px));max-width:420px;margin:auto;padding:14px;border-radius:16px;background:#fff7e8;color:#101d52;font-weight:800;box-shadow:0 6px 24px #0008;z-index:5";aviso.hidden=true;document.body.appendChild(aviso);
+let achados=0,some;
+[['#arvore rect','O tronco também canta.'],['#estrela','A estrela guiou os magos até Jesus.'],['#arvore path:not(#estrela)','Um abraço de árvore pra você.'],['#ola','Seu nome também é um presente.'],['#presepio path','Siga a luz.'],['#presepio circle','O maior presente veio pequenino.'],['#presepio ellipse','Que ninguém passe frio nem solidão hoje.'],['#presepio path:nth-of-type(2)','Grandes coisas nascem em lugares simples.'],['#festa small','Vale a pena ler o capítulo 2 de Lucas inteiro.'],['#festa h2','Cante parabéns pra ele!']].forEach(([s,t],i)=>{const el=document.querySelector(s);let visto=false;el.style.cursor='pointer';el.addEventListener('click',()=>{if(!visto){visto=true;achados++}
+aviso.textContent=(achados===10?'Uau, você encontrou os 10 segredos deste presente! ':'Parabéns, você encontrou um dos 10 segredos deste presente! ('+achados+'/10) ')+t;aviso.hidden=false;clearTimeout(some);some=setTimeout(()=>aviso.hidden=true,4000);
+if(i){ac=ac||new AudioContext();ac.resume();const o=ac.createOscillator(),g=ac.createGain(),n=ac.currentTime;o.frequency.value=880+i*60;g.gain.setValueAtTime(.15,n);g.gain.exponentialRampToValueAtTime(.001,n+.5);o.connect(g).connect(ac.destination);o.start(n);o.stop(n+.5)}
+if(achados===10)fogo()})});
+const tela=$('desenho'),p=tela.getContext('2d');let cor='#d9304f',riscando=false,grossura=14,carimbo='';const antes=[];
+p.lineCap=p.lineJoin='round';p.textAlign='center';p.textBaseline='middle';
+const ponto=e=>{const r=tela.getBoundingClientRect();return[(e.clientX-r.left-4)*600/(r.width-8),(e.clientY-r.top-4)*600/(r.height-8)]};
+const guardar=()=>{antes.push(p.getImageData(0,0,600,600));if(antes.length>15)antes.shift()};
+const modo=()=>{p.globalCompositeOperation=cor?'source-over':'destination-out';p.strokeStyle=cor||'#000';p.lineWidth=cor?grossura:grossura*2.5};
+tela.onpointerdown=e=>{guardar();const[a,b]=ponto(e);if(carimbo){p.globalCompositeOperation='source-over';p.font=(50+grossura*3)+'px serif';p.fillStyle='#000';p.fillText(carimbo,a,b);return}riscando=true;tela.setPointerCapture(e.pointerId);modo();p.beginPath();p.moveTo(a,b);p.lineTo(a+.1,b);p.stroke()};
+tela.onpointermove=e=>{if(!riscando)return;const[a,b]=ponto(e);p.lineTo(a,b);p.stroke()};
+tela.onpointerup=tela.onpointercancel=()=>riscando=false;
+const escolher=(caixa,itens,inicial,fazer)=>{const bs=itens.map(([nome,texto,valor,fundo],i)=>{const b=document.createElement('button');b.className='tinta';b.textContent=texto;if(fundo)b.style.background=fundo;b.setAttribute('aria-label',nome);b.setAttribute('aria-pressed',i===inicial);b.onclick=()=>{fazer(valor);bs.forEach(o=>o.setAttribute('aria-pressed',o===b))};caixa.appendChild(b);return b});return bs};
+const linha=()=>$('tintas').appendChild(document.createElement('div'));
+const marcar=()=>document.querySelectorAll('.selo').forEach(o=>o.setAttribute('aria-pressed',false));
+escolher(linha(),[['Vermelho','','#d9304f'],['Verde','','#1f8a5b'],['Amarelo','','#f5b400'],['Azul','','#27408f'],['Marrom','','#7a4a2b'],['Rosa','','#ff6fa5'],['Preto','','#1c1c1c'],['Borracha','🧽','']].map(v=>[v[0],v[1],v[2],v[2]||'#fff']),0,v=>{cor=v;carimbo='';marcar()});
+escolher(linha(),[['Pincel fino','•',6],['Pincel médio','●',14],['Pincel grosso','⬤',30]],1,v=>grossura=v);
+escolher(linha(),['🎄','⭐','🎁','❤️','👶','⛄','🔔'].map(s=>['Carimbo '+s,s,s]),-1,v=>carimbo=v).forEach(b=>b.classList.add('selo'));
+const volta=document.createElement('button');volta.className='btn';volta.textContent='↶ Desfazer';volta.onclick=()=>{const d=antes.pop();if(d)p.putImageData(d,0,0)};$('limpar').before(volta);
+$('limpar').onclick=()=>{guardar();p.clearRect(0,0,600,600)};
+$('som').onclick=()=>$('tronco').onclick();
+$('go').addEventListener('click',()=>$('tronco').onclick());
+const montar=()=>{const n=$('quem').value.trim(),t=$('relato').value.trim(),r=document.querySelector('[name=postar]:checked');if(!n||!t||!r){$('status').textContent=!n?'Escreva o seu nome.':!t?'Escreva como foi o seu Natal.':'Marque se posso postar ou não.';return null}return 'Meu nome: '+n+'\nMeu Natal: '+t+'\nPode postar? '+r.value};
+$('direct').onclick=e=>{const m=montar();if(!m){e.preventDefault();return}e.currentTarget.href='https://ig.me/m/ruan13.2012?text='+encodeURIComponent(m);$('status').textContent='No Direct, toque em enviar.'};
+$('copmsg').onclick=async()=>{const m=montar();if(!m)return;try{await navigator.clipboard.writeText(m);$('status').textContent='Copiado! Agora cole no Direct de @ruan13.2012.'}catch(x){$('relato').value=m;$('relato').select();$('status').textContent='Copie o texto selecionado e cole no Direct.'}};
+$('go').addEventListener('click',()=>{if(nome!=='você')$('quem').value=nome});
+(function anim(){x.clearRect(0,0,W,H);x.fillStyle="#fff7e8";x.globalAlpha=.7;neve.forEach(n=>{if(!calmo)n[1]=(n[1]+n[2]*.4)%H;x.beginPath();x.arc(n[0],n[1],n[2],0,7);x.fill()});
+fx=fx.filter(p=>p.v>0);if(!calmo)fx.forEach(p=>{p.x+=p.vx;p.y+=p.vy;p.vy+=.03;p.v-=.013;x.globalAlpha=Math.max(p.v,0);x.fillStyle=p.c;x.fillRect(p.x,p.y,3,3)});else fx=[];x.globalAlpha=1;requestAnimationFrame(anim)})();
+</script>
+</body>
+</html>
